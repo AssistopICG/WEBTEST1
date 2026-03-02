@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IC Global - Gestión</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+
+    <header>
+        <div class="logo-container">
+            <div class="logo-text">
+                <span class="ic">ICG</span> <span class="global">Inspección y<br>Certificación<br><span class="orange-text">Global</span></span>
+            </div>
+        </div>
+        <nav>
+            <button onclick="showView('lista')" class="active">Personal</button>
+            <button onclick="showView('gestion')">Gestión RRHH</button>
+            <button onclick="showView('turnos')">Generar Turno</button>
+        </nav>
+    </header>
+
+    <main>
+        <section id="view-lista" class="view active-view">
+            <div class="header-actions">
+                <h2>Listado de Personal</h2>
+                    <div class="json-controls">
+                    <button onclick="descargarJSON()" class="btn-small">⬇ Descargar Data (.json)</button>
+                    <button onclick="document.getElementById('file-upload').click()" class="btn-small btn-dark">⬆ Cargar Data</button>
+                    <label for="file-upload" class="sr-only">Cargar Data (.json)</label>
+                    <input type="file" id="file-upload" accept=".json" class="hidden" onchange="cargarJSON(this)" title="Seleccionar archivo JSON de datos" placeholder="Seleccionar archivo JSON" aria-label="Cargar Data (.json)">
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table id="tabla-empleados">
+                    <thead>
+                        <tr>
+                            <th>Cédula</th>
+                            <th>Nombre</th>
+                            <th>Cargo</th>
+                            <th>Ubicación</th>
+                            <th>Turnos (D/N)</th>
+                            <th>Ganancias ($)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-body">
+                        </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="view-gestion" class="view">
+            <h2>Gestión de Datos (RRHH)</h2>
+            
+            <div class="gestion-tabs">
+                <button onclick="setGestionMode('crear')" class="tab-btn active-tab">Crear Nuevo</button>
+                <button onclick="setGestionMode('editar')" class="tab-btn">Editar Datos</button>
+                <button onclick="setGestionMode('eliminar')" class="tab-btn">Eliminar</button>
+            </div>
+
+            <div class="form-card">
+                
+                <div id="panel-formulario">
+                    <div id="search-bar-edit" class="search-group hidden">
+                        <input type="text" id="search-id-edit" placeholder="Ingrese Cédula para buscar">
+                        <button onclick="buscarParaEditar()" class="btn-search">🔍 Buscar</button>
+                    </div>
+
+                    <form id="form-empleado" class="hidden-on-search">
+                        <h3 id="form-title">Registrar Nuevo Empleado</h3>
+                        <input type="text" id="input-cedula" placeholder="Cédula (V-123...)" required>
+                        <input type="text" id="input-nombre" placeholder="Nombre Completo" required>
+                        <input type="text" id="input-cargo" placeholder="Cargo" required>
+                        <input type="text" id="input-direccion" placeholder="Dirección descriptiva" required>
+                        
+                        <div class="row">
+                            <div class="col">
+                                <label for="input-distancia">Puntaje Distancia (1-10)</label>
+                                <input type="number" id="input-distancia" min="1" max="10" value="1" required title="Puntaje de distancia entre 1 y 10" placeholder="1">
+                            </div>
+                            <div class="col">
+                                <label for="input-ganancias">Ganancias Acumuladas ($)</label>
+                                <input type="number" id="input-ganancias" step="0.01" value="0" title="Ganancias acumuladas en dólares" placeholder="0.00">
+                            </div>
+                        </div>
+                        
+                        <input type="hidden" id="input-turnos-dia" value="0">
+                        <input type="hidden" id="input-turnos-noche" value="0">
+
+                        <button type="submit" class="btn-primary" id="btn-guardar">Guardar Empleado</button>
+                    </form>
+                </div>
+
+                <div id="panel-eliminar" class="hidden">
+                    <h3>Eliminar Empleado</h3>
+                    <div class="search-group">
+                        <input type="text" id="search-id-delete" placeholder="Ingrese Cédula a eliminar">
+                        <button onclick="buscarParaEliminar()" class="btn-search delete-color">🔍 Buscar</button>
+                    </div>
+                    <div id="delete-preview" class="hidden">
+                        <p><strong>¿Está seguro de eliminar a este empleado?</strong></p>
+                        <p id="delete-info"></p>
+                        <button onclick="confirmarEliminacion()" class="btn-primary delete-btn">Sí, Eliminar Definitivamente</button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="view-turnos" class="view">
+            <h2>Asignación de Turnos</h2>
+            <div class="generator-container">
+                <div class="form-card">
+                    <h3>Parámetros del Servicio</h3>
+                    <div class="form-group">
+                        <label for="turno-tipo">Tipo de Turno</label>
+                        <select id="turno-tipo">
+                            <option value="Diurno">☀ Turno Diurno</option>
+                            <option value="Nocturno">🌙 Turno Nocturno</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Lugar del Trabajo</label>
+                        <input type="text" id="turno-lugar" placeholder="Ej: Muelle Principal" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="turno-fecha">Fecha y Hora</label>
+                        <input type="datetime-local" id="turno-fecha" name="turno-fecha" title="Fecha y hora del turno" placeholder="Ej: 2025-12-31T08:00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="turno-cantidad">Cantidad de Personal</label>
+                        <input type="number" id="turno-cantidad" name="turno-cantidad" min="1" value="5" placeholder="Cantidad de personal requerida" title="Ingrese la cantidad de personal" required>
+                    </div>
+                    <button onclick="generarTurno()" class="btn-primary">Calcular Personal</button>
+                </div>
+
+                <div id="resultado-turno" class="result-card hidden">
+                    <h3>Personal Seleccionado</h3>
+                    <p class="info-text">Puedes editar la lista manualmente antes de imprimir.</p>
+                    
+                    <ul id="lista-seleccionados">
+                        </ul>
+
+                    <div class="manual-add">
+                        <input type="text" id="manual-cedula" placeholder="Cédula para agregar manual">
+                        <button onclick="agregarManual()" class="btn-small">➕ Agregar</button>
+                    </div>
+
+                    <button onclick="imprimirPDF()" class="btn-secondary">🖨️ Imprimir PDF</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

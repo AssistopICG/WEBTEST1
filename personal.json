@@ -1,0 +1,6 @@
+[
+  {"id":"V-10234567","nombre":"Pedro Alcántara","cargo":"Técnico","direccion":"Alta Vista","puntajeDistancia":1,"ganancias":100,"turnosDiurnos":2,"turnosNocturnos":0},
+  {"id":"V-18456123","nombre":"Luis Torres","cargo":"Inspector","direccion":"Core 8","puntajeDistancia":10,"ganancias":150,"turnosDiurnos":1,"turnosNocturnos":1},
+  {"id":"V-19876543","nombre":"Ana Rivas","cargo":"Ayudante","direccion":"25 de Marzo","puntajeDistancia":10,"ganancias":140,"turnosDiurnos":3,"turnosNocturnos":0},
+  {"id":"V-20123456","nombre":"Carlos Brito","cargo":"Técnico","direccion":"Villa Asia","puntajeDistancia":2,"ganancias":250,"turnosDiurnos":2,"turnosNocturnos":3}
+]
